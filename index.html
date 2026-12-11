@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>광양항 인센티브 기준 비교</title>
+<meta name="claude:search" content="광양항 증가화물 인센티브의 기준실적을 3개년 평균으로 할지 직전년도 실적으로 할지 비교하는 대시보드. 장금상선과 흥아라인 기준의 예상 수령액, 28개 선사 전체의 유불리, 전체 지급 규모 시뮬레이션을 탭으로 나누어 막대그래프와 표로 보여준다. 해운 선사 인센티브 제도 개편 검토 자료.">
+<style>
+:root{
+  --surface-0:#f6f7f9; --surface-1:#ffffff; --surface-2:#eef1f5;
+  --text-1:#191919; --text-2:#5c6470; --text-3:#8b94a1;
+  --line:#dfe3e9; --line-2:#c8cfd8;
+  --s1:#257de0;  /* 3개년 평균 */
+  --s2:#f47230;  /* 전년 기준 */
+  --good:#0f7a3d; --bad:#c0271f; --warn:#b06a00;
+  --s1-soft:#e8f1fc; --s2-soft:#fdeee5;
+  --radius:12px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+ :root:where(:not([data-theme="light"])){
+  --surface-0:#111315; --surface-1:#191919; --surface-2:#232629;
+  --text-1:#efefef; --text-2:#9ca4ae; --text-3:#767e88;
+  --line:#2f3337; --line-2:#3d4247;
+  --s1:#338ced; --s2:#e76624;
+  --good:#3fb968; --bad:#eb6263; --warn:#d28e05;
+  --s1-soft:#17273a; --s2-soft:#33231a;
+  color-scheme:dark;
+ }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--surface-0); color:var(--text-1);
+  font-family:"Malgun Gothic","맑은 고딕",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1140px;margin:0 auto;padding:28px 20px 72px}
+
+/* ---------- header ---------- */
+header h1{font-size:25px;font-weight:700;margin:0 0 6px;letter-spacing:-.02em}
+header p.sub{margin:0;color:var(--text-2);font-size:13.5px}
+.meta{margin-top:10px;font-size:12px;color:var(--text-3)}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;margin:24px 0 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{
+  appearance:none;background:none;border:0;border-bottom:2px solid transparent;
+  padding:9px 14px;font:inherit;font-size:14.5px;font-weight:600;color:var(--text-2);
+  cursor:pointer;white-space:nowrap;margin-bottom:-1px;border-radius:6px 6px 0 0;
+}
+.tab:hover{color:var(--text-1);background:var(--surface-2)}
+.tab[aria-selected="true"]{color:var(--s1);border-bottom-color:var(--s1)}
+.tab:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+.panel[hidden]{display:none}
+
+/* ---------- blocks ---------- */
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px}
+.card h2{font-size:16px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.card h2 .q{color:var(--text-3);font-weight:500;font-size:13px;margin-left:8px}
+.card p.note{margin:0 0 16px;color:var(--text-2);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* ---------- verdict hero ---------- */
+.verdict{
+  background:linear-gradient(135deg,var(--s1-soft),var(--surface-1) 72%);
+  border:1px solid var(--s1); border-radius:var(--radius);
+  padding:22px 24px;margin-bottom:16px
+}
+.verdict .eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;color:var(--s1);text-transform:uppercase}
+.verdict .big{font-size:30px;font-weight:800;margin:6px 0 2px;letter-spacing:-.03em;line-height:1.25}
+.verdict .why{color:var(--text-2);font-size:14px;margin:8px 0 0;max-width:72ch}
+.verdict .gapnum{color:var(--s1)}
+
+/* ---------- stat tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.tile .k{font-size:12px;color:var(--text-2);font-weight:600;margin-bottom:5px}
+.tile .v{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.tile .d{font-size:11.5px;color:var(--text-3);margin-top:4px}
+
+/* ---------- compare bars ---------- */
+.cmp{margin-bottom:4px}
+.cmp + .cmp{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.cmp .who{font-size:14.5px;font-weight:700;margin-bottom:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cmp .who .tag{font-size:11.5px;font-weight:600;color:var(--text-2);background:var(--surface-2);border-radius:20px;padding:2px 9px}
+.row{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:12px;margin-bottom:9px}
+.row .lab{font-size:12.5px;color:var(--text-2);font-weight:600;text-align:right}
+.track{position:relative;height:30px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.fill.a{background:var(--s1)} .fill.b{background:var(--s2)}
+.fill .num{font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.fill.narrow .num{color:var(--text-1);position:absolute;left:calc(100% + 8px)}
+.deltaline{margin-top:10px;font-size:13px;color:var(--text-2)}
+.deltaline b{color:var(--s1);font-size:14.5px}
+
+/* ---------- trend ---------- */
+.trend{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.trend .yr{text-align:center}
+.trend .bar{background:var(--s1);border-radius:4px 4px 0 0;margin:0 auto;width:100%;max-width:56px}
+.trend .bwrap{height:88px;display:flex;align-items:flex-end;justify-content:center}
+.trend .v{font-size:12px;font-weight:700;margin-top:6px}
+.trend .l{font-size:11px;color:var(--text-3)}
+.trend .yr.est .bar{background:repeating-linear-gradient(135deg,var(--s1),var(--s1) 5px,color-mix(in srgb,var(--s1) 62%,white) 5px,color-mix(in srgb,var(--s1) 62%,white) 10px)}
+
+/* ---------- legend ---------- */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);margin-bottom:14px;align-items:center}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+.legend .a i{background:var(--s1)} .legend .b i{background:var(--s2)}
+
+/* ---------- diverging list ---------- */
+.div-row,.div-head{display:grid;grid-template-columns:96px 52px 1fr 1fr 52px 58px;gap:8px;align-items:center}
+.div-row{padding:5px 0;border-bottom:1px solid var(--line)}
+.div-row:last-child{border-bottom:0}
+.div-row .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbar{height:21px;position:relative;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.dbar span{position:absolute;top:0;bottom:0;border-radius:4px}
+.dbar.L span{right:0;background:var(--s1)}
+.dbar.R span{left:0;background:var(--s2)}
+.dval{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.dval.l{text-align:right;color:var(--s1)}
+.dval.r{text-align:left;color:var(--s2)}
+.dval.zero{color:var(--text-3);font-weight:500}
+.div-row .win{font-size:11.5px;font-weight:700;text-align:center;border-radius:20px;padding:2px 0}
+.win.w3{background:var(--s1-soft);color:var(--s1)}
+.win.w1{background:var(--s2-soft);color:var(--s2)}
+.win.w0{background:var(--surface-2);color:var(--text-3)}
+.div-head{font-size:11.5px;font-weight:700;color:var(--text-2);padding-bottom:7px;border-bottom:1px solid var(--line-2);margin-bottom:4px}
+.div-head .r{text-align:right} .div-head .c{text-align:center}
+
+/* ---------- table ---------- */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface-1)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:880px}
+th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);font-weight:700;font-size:11.5px;color:var(--text-2);position:sticky;top:0;text-align:right}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr.me{background:var(--s1-soft)}
+tbody tr.me:hover{background:color-mix(in srgb,var(--s1-soft) 70%,var(--surface-2))}
+td.pos{color:var(--good);font-weight:600} td.neg{color:var(--bad)}
+td.hl{font-weight:700}
+.pill{font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;display:inline-block}
+.pill.w3{background:var(--s1-soft);color:var(--s1)}
+.pill.w1{background:var(--s2-soft);color:var(--s2)}
+.pill.w0{background:var(--surface-2);color:var(--text-3)}
+.pill.ok{background:rgba(15,122,61,.12);color:var(--good)}
+.pill.no{background:rgba(192,39,31,.12);color:var(--bad)}
+
+/* ---------- opinions ---------- */
+.op{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.op:last-child{border-bottom:0}
+.op .no{width:30px;height:30px;border-radius:9px;background:var(--s1);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.op.sec .no{background:var(--text-3)}
+.op h3{margin:2px 0 5px;font-size:14.5px;font-weight:700}
+.op p{margin:0;font-size:13px;color:var(--text-2)}
+.op .eff{margin-top:7px;font-size:12.5px;font-weight:700;color:var(--s1)}
+.op.sec .eff{color:var(--text-2)}
+
+.callout{background:var(--surface-2);border-left:3px solid var(--s2);border-radius:0 8px 8px 0;padding:12px 15px;font-size:13px;color:var(--text-2);margin-top:14px}
+.callout b{color:var(--text-1)}
+footer{margin-top:28px;font-size:11.5px;color:var(--text-3);line-height:1.8}
+.srt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>2027년 인센티브 — 어느 기준이 유리한가</h1>
+  <p class="sub">광양항 증가화물 인센티브의 「기준실적」을 <b>3개년 평균</b>으로 둘 것인가, <b>직전년도 실적</b>으로 둘 것인가</p>
+  <div class="meta">여수광양항만공사 선사별 물동량 자료(2026년 10월분) 기준 · 2026.12.11 작성</div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-us"   aria-controls="p-us"   aria-selected="true">① 장금 · 흥아</button>
+  <button class="tab" role="tab" id="t-oth"  aria-controls="p-oth"  aria-selected="false">② 타 선사</button>
+  <button class="tab" role="tab" id="t-all"  aria-controls="p-all"  aria-selected="false">③ 전체 데이터</button>
+  <button class="tab" role="tab" id="t-op"   aria-controls="p-op"   aria-selected="false">④ 제안</button>
+</div>
+
+<!-- ============ TAB 1 ============ -->
+<section class="panel" id="p-us" role="tabpanel" aria-labelledby="t-us">
+
+  <div class="verdict">
+    <div class="eyebrow">결론</div>
+    <div class="big">3개년 평균을 유지하는 게 유리합니다</div>
+    <p class="why">장금·흥아 모두 수출입 물동량이 3년 연속 늘었습니다. 3개년 평균은 과거의 낮은 해가 섞여 <b>기준선이 낮게</b> 깔리고, 직전년도 기준은 작년에 잘할수록 올해 기준선이 올라갑니다. 양사 합계 <b class="gapnum">연 6.4억원</b> 차이입니다.</p>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">3개년 평균 기준</div><div class="v" style="color:var(--s1)">11.3억원</div><div class="d">장금 5.73 + 흥아 5.54</div></div>
+    <div class="tile"><div class="k">직전년도 기준</div><div class="v" style="color:var(--s2)">4.9억원</div><div class="d">장금 2.72 + 흥아 2.17</div></div>
+    <div class="tile"><div class="k">차이</div><div class="v">+6.4억원</div><div class="d">3개년 평균이 유리</div></div>
+    <div class="tile"><div class="k">2027년에도</div><div class="v">유리 유지</div><div class="d">장금 +2.9억 · 흥아 +2.6억</div></div>
+  </div>
+
+  <div class="card">
+    <h2>예상 수령액 비교 <span class="q">2026년 수출입 실적 기준</span></h2>
+    <p class="note">기준선이 낮을수록 초과물량이 커지고, 초과물량 × 15,000원이 지급액이 됩니다.</p>
+    <div class="legend">
+      <span class="a"><i></i>3개년 평균 기준</span>
+      <span class="b"><i></i>직전년도(2025) 기준</span>
+    </div>
+    <div id="cmp-us"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>장금상선 수출입 추이 <span class="q">TEU</span></h2>
+      <p class="note">3년 연속 증가 — 그래서 평균이 낮게 깔립니다.</p>
+      <div class="trend" id="tr-skr"></div>
+    </div>
+    <div class="card">
+      <h2>흥아라인 수출입 추이 <span class="q">TEU</span></h2>
+      <p class="note">3년 연속 증가 — 같은 이유로 3개년 평균이 유리합니다.</p>
+      <div class="trend" id="tr-has"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>단, 환적은 정반대입니다 <span class="q">기준선이 낮은 쪽은 직전년도</span></h2>
+    <p class="note">환적 물동량은 감소 추세여서 두 기준 모두 미달입니다. 다만 2027년을 보면 기준선 자체는 직전년도 쪽이 훨씬 낮아, <b>수출입은 3개년 평균 · 환적은 직전년도</b>로 나누는 것이 당사에 최적입니다.</p>
+    <div class="tblwrap">
+      <table id="ts-tbl" style="min-width:620px">
+        <thead><tr><th>선사</th><th>2026 환적</th><th>3개년 평균</th><th>직전년도</th><th>2027년 기준선 (낮을수록 유리)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="callout">장금상선 환적은 73,034 → 40,226 → 21,503 → 14,712 TEU로 줄었습니다. 3개년 평균 44,921 TEU는 현재 실적의 <b>3배</b>라 사실상 도달이 불가능합니다. 환적 단가가 35,000원으로 올랐는데도 받을 수 없는 구조입니다.</div>
+  </div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="panel" id="p-oth" role="tabpanel" aria-labelledby="t-oth" hidden>
+
+  <div class="verdict" style="background:linear-gradient(135deg,var(--s2-soft),var(--surface-1) 72%);border-color:var(--s2)">
+    <div class="eyebrow" style="color:var(--s2)">타 선사 판도</div>
+    <div class="big">직전년도를 원하는 선사가 더 많습니다</div>
+    <p class="why">물동량이 <b>오르는 추세면 3개년 평균</b>, <b>내리거나 바닥에서 반등 중이면 직전년도</b>를 선호합니다. 수령액이 걸린 12개사 중 8개사가 직전년도 쪽입니다. 공사 의견수렴에서 「직전년도 환원」이 다수 의견으로 나올 가능성이 높습니다.</p>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">3개년 평균 선호</div><div class="v" style="color:var(--s1)">4개사</div><div class="d">장금 · 흥아 · 에스엠상선 · 인터아시아</div></div>
+    <div class="tile"><div class="k">직전년도 선호</div><div class="v" style="color:var(--s2)">8개사</div><div class="d">고려해운 · ONE · HMM 등</div></div>
+    <div class="tile"><div class="k">기준 무관(미지급)</div><div class="v">16개사</div><div class="d">단서조항에 걸려 전액 0원</div></div>
+    <div class="tile"><div class="k">가장 큰 반대편</div><div class="v">고려해운</div><div class="d">직전년도면 3.4억 · 3개년이면 0원</div></div>
+  </div>
+
+  <div class="card">
+    <h2>선사별 유불리 <span class="q">예상 수령액, 억원</span></h2>
+    <p class="note">막대가 긴 쪽이 그 선사가 더 많이 받는 기준입니다. 수령액이 발생하는 12개사만 표시했습니다.</p>
+    <div class="legend">
+      <span class="a"><i></i>3개년 평균 기준</span>
+      <span class="b"><i></i>직전년도 기준</span>
+    </div>
+    <div class="div-head"><div>선사</div><div class="r">3개년</div><div class="r">3개년 평균 ◀</div><div>▶ 직전년도</div><div>전년</div><div class="c">유리</div></div>
+    <div id="div-list"></div>
+  </div>
+
+  <div class="card">
+    <h2>공사 전체 지급 규모 <span class="q">2026년 실적 적용 시</span></h2>
+    <p class="note">여기가 핵심입니다. 두 기준의 <b>총액 차이는 1억원에 불과</b>합니다. 기준 변경은 예산 문제가 아니라 <b>누가 받느냐</b>의 문제입니다.</p>
+    <div class="legend"><span>막대 = 광양항 전체 지급 추정액</span></div>
+    <div id="scen"></div>
+    <div class="callout">총액이 비슷하다는 사실은 <b>「선사가 유리한 쪽을 고르는 선택제」</b>를 건의할 때 가장 강력한 근거가 됩니다. 공사 입장에서 재정 중립에 가깝기 때문입니다.</div>
+  </div>
+
+  <div class="card">
+    <h2>진짜 문제는 기준선이 아니라 이 한 줄 <span class="q">「전년 대비 증가한 선사만 해당」</span></h2>
+    <p class="note">3개년 평균을 초과 달성하고도 전년보다 1 TEU라도 적으면 <b>전액 0원</b>입니다. 2026년 기준 9개사, 15.9억원이 이 조항 하나로 사라집니다.</p>
+    <div class="tblwrap">
+      <table id="gate-tbl" style="min-width:600px">
+        <thead><tr><th>선사</th><th>전년 대비</th><th>3개년 대비 초과</th><th>사라진 금액</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="callout">CMA CGM 4.95억, 한국머스크 4.81억, MSC 3.37억 — <b>대형 원양선사와 공동 전선을 펼 수 있는 지점</b>입니다. 당사도 2027년에 물량이 보합이면 3개년 평균 대비 19,510 TEU를 초과하고도 <b>2.93억원을 통째로 잃습니다.</b></div>
+  </div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="panel" id="p-all" role="tabpanel" aria-labelledby="t-all" hidden>
+  <div class="card">
+    <h2>광양항 물동량 추이 <span class="q">28개 선사 합계, TEU</span></h2>
+    <p class="note">2026년은 미수록 월을 해당 선사 월평균으로 채워 연환산한 추정치입니다.</p>
+    <div class="trend" id="tr-port"></div>
+  </div>
+
+  <div class="card">
+    <h2>전 선사 산정표 <span class="q">28개사</span></h2>
+    <p class="note">지급액 단위는 억원. 「전년 대비」가 음수면 단서조항에 걸려 지급액이 0원으로 산출됩니다.</p>
+    <div class="tblwrap">
+      <table id="full-tbl">
+        <thead><tr>
+          <th>코드</th><th>선사</th><th>2025<br>실적</th><th>2026<br>환산</th><th>전년<br>대비</th>
+          <th>수출입<br>2026</th><th>기준선<br>3개년</th><th>기준선<br>전년</th>
+          <th>지급<br>3개년</th><th>지급<br>전년</th><th>유리</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>계산 전제</h2>
+    <p class="note" style="margin-bottom:10px">공사 자료는 선사별로 수록 기간이 다릅니다. 26개사는 2026년 1~10월, 장금·흥아는 1~11월까지 들어 있어, 빈 달은 그 선사의 월평균으로 채워 12개월로 환산했습니다.</p>
+    <div class="tblwrap">
+      <table style="min-width:560px">
+        <thead><tr><th>항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left">연환산</td><td style="text-align:left">26개사 = 1~10월 × 1.2 / 장금·흥아 = 1~11월 × 12/11</td></tr>
+          <tr><td style="text-align:left">단가</td><td style="text-align:left">수출입 15,000원/TEU · 환적 35,000원/TEU</td></tr>
+          <tr><td style="text-align:left">상한</td><td style="text-align:left">선사당 6억원 (광양항 전체의 15% 이상 처리 시 10억원)</td></tr>
+          <tr><td style="text-align:left">지급 조건</td><td style="text-align:left">기준실적 초과 <b>그리고</b> 전년 대비 물동량 증가</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section class="panel" id="p-op" role="tabpanel" aria-labelledby="t-op" hidden>
+  <div class="card">
+    <h2>개편 의견 6건 <span class="q">실익이 큰 순서</span></h2>
+    <p class="note">①②가 금액 영향이 압도적으로 큽니다. 나머지는 함께 제시하면 좋은 보조 의견입니다.</p>
+
+    <div class="op">
+      <div class="no">1</div>
+      <div>
+        <h3>기준실적 선택제 — 3개년 평균과 직전년도 중 유리한 쪽</h3>
+        <p>우리는 3개년 평균을 고르면 되니 손해가 없고, 물량이 빠진 선사들도 찬성할 수 있어 다수 의견을 만들 수 있습니다. 두 기준의 총액 차이가 1억원뿐이라 「재정 중립」을 명분으로 쓸 수 있습니다.</p>
+        <div class="eff">당사 11.3억 유지 + 타 선사 설득력 확보</div>
+      </div>
+    </div>
+
+    <div class="op">
+      <div class="no">2</div>
+      <div>
+        <h3>「전년 대비 증가한 선사만 해당」 단서조항 폐지 또는 완화</h3>
+        <p>금액 영향이 가장 큽니다. 2026년 기준 9개사 15.9억원이 이 한 줄로 소멸했습니다. 당사도 2027년에 보합이면 2.93억원을 잃습니다. 대안: 전면 폐지 / 전년 대비 3% 이내 감소까지 인정 / 수출입·환적 항목별로만 적용.</p>
+        <div class="eff">연 15.9억원 지급 정상화 · 당사 2.9억원 보험</div>
+      </div>
+    </div>
+
+    <div class="op">
+      <div class="no">3</div>
+      <div>
+        <h3>환적은 기준실적을 「직전년도」로 분리 적용</h3>
+        <p>환적은 얼라이언스 재편·모선 기항 변경으로 연 단위 변동폭이 수출입의 수 배입니다. 3개년 평균은 현재 실태를 반영하지 못해, 환적 단가를 35,000원으로 올린 효과가 사라졌습니다.</p>
+        <div class="eff">장금 기준선 44,921 → 14,712 TEU</div>
+      </div>
+    </div>
+
+    <div class="op sec">
+      <div class="no">4</div>
+      <div>
+        <h3>상한 10억원 요건을 점유율 15% → 10%로 하향</h3>
+        <p>15%(약 29.5만 TEU) 충족 선사는 0곳으로 사문화된 조항입니다. 1위 장금상선이 11.9%, 2위 한국머스크가 11.6%입니다. 10%로 낮추면 2개사가 요건을 충족해 상위 선사 유인이 실제로 작동합니다.</p>
+        <div class="eff">장금상선 상한 6억 → 10억</div>
+      </div>
+    </div>
+
+    <div class="op sec">
+      <div class="no">5</div>
+      <div>
+        <h3>기준실적에 광양항 전체 증감률 반영</h3>
+        <p>항만 전체가 줄어든 해에는 개별 선사의 영업 성과와 무관하게 대다수가 탈락해 제도가 작동하지 않습니다. 전체 증감률만큼 기준선을 조정하면 시황과 영업 성과를 분리해 평가할 수 있습니다.</p>
+        <div class="eff">시황 변동 흡수</div>
+      </div>
+    </div>
+
+    <div class="op sec">
+      <div class="no">6</div>
+      <div>
+        <h3>아시아 역내 항로유지 단가 상향 (0.2억 → 0.5억원)</h3>
+        <p>원양 1억원 대비 중동·서남아·동남아가 0.2억원으로 5배 격차입니다. 광양항 물동량의 실질 기반은 역내 정기 서비스이고, 항비 감면율 축소(50%→20%)의 영향도 똑같이 받고 있습니다.</p>
+        <div class="eff">장금·흥아 역내 항로 수 × 0.3억원</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>한 줄 요약</h2>
+    <p class="note" style="margin:0;font-size:14px;color:var(--text-1)">
+      <b>「수출입은 3개년 평균 유지, 환적은 직전년도로 분리, 전년 대비 증가 조건은 폐지」</b> 이 세 가지가 장금·흥아 실익의 핵심이고,
+      타 선사를 설득하려면 <b>기준실적 선택제</b>를 전면에 내세우는 것이 현실적입니다.
+    </p>
+  </div>
+</section>
+
+<footer>
+  ※ 2026년 수치는 공사 자료의 미수록 월을 해당 선사 월평균으로 채워 환산한 추정치로, 연간 확정실적과 차이가 있을 수 있습니다.<br>
+  ※ 지급액은 2026년도 개편(안) 산식(수출입 15,000원/TEU, 환적 35,000원/TEU, 선사당 상한 6억원, 전년 대비 증가 선사에 한함)을 적용한 추정액입니다.
+</footer>
+
+</div>
+
+<script>
+const DATA = {"rows":[{"c":"SKR","n":"장금상선","mo":11,"t25":223170,"t26":234512,"gate":11342,"pass":true,"ie":[163660,179401,201667,219800],"ts":[73034,40226,21503,14712],"b3ie":181576,"b1ie":201667,"b3ts":44921,"b1ts":21503,"x3ie":38224,"x1ie":18133,"x3ts":-30209,"x1ts":-6791,"p3":573,"p1":272,"p3ng":573,"adv":"3개년"},{"c":"MAE","n":"한국머스크","mo":10,"t25":273766,"t26":227278,"gate":-46488,"pass":false,"ie":[152167,158483,179323,195415],"ts":[71954,128964,94443,31864],"b3ie":163324,"b1ie":179323,"b3ts":98454,"b1ts":94443,"x3ie":32090,"x1ie":16092,"x3ts":-66590,"x1ts":-62579,"p3":0,"p1":0,"p3ng":481,"adv":"-"},{"c":"KMD","n":"고려해운","mo":10,"t25":176882,"t26":192290,"gate":15409,"pass":true,"ie":[190269,175329,146836,156925],"ts":[46999,42330,30046,35365],"b3ie":170811,"b1ie":146835.5,"b3ts":39792,"b1ts":30046,"x3ie":-13886,"x1ie":10089,"x3ts":-4426,"x1ts":5319,"p3":0,"p1":338,"p3ng":0,"adv":"전년"},{"c":"MSC","n":"MSC","mo":10,"t25":195389,"t26":153329,"gate":-42060,"pass":false,"ie":[91008,103757,159198,137512],"ts":[40,7470,36191,15817],"b3ie":117988,"b1ie":159197.75,"b3ts":14567,"b1ts":36191.25,"x3ie":19524,"x1ie":-21686,"x3ts":1250,"x1ts":-20374,"p3":0,"p1":0,"p3ng":337,"adv":"-"},{"c":"HAS","n":"흥아라인","mo":11,"t25":136278,"t26":146338,"gate":10060,"pass":true,"ie":[80668,103317,125690,140136],"ts":[16340,8969,10588,6202],"b3ie":103225,"b1ie":125690,"b3ts":11966,"b1ts":10588,"x3ie":36911,"x1ie":14446,"x3ts":-5764,"x1ts":-4386,"p3":554,"p1":217,"p3ng":554,"adv":"3개년"},{"c":"CMA","n":"CMA CGM","mo":10,"t25":153118,"t26":142151,"gate":-10968,"pass":false,"ie":[94129,116180,134737,110009],"ts":[8774,26813,18382,32142],"b3ie":115015,"b1ie":134737,"b3ts":17990,"b1ts":18381.5,"x3ie":-5007,"x1ie":-24728,"x3ts":14152,"x1ts":13760,"p3":0,"p1":0,"p3ng":495,"adv":"-"},{"c":"HMM","n":"HMM","mo":10,"t25":120197,"t26":124541,"gate":4344,"pass":true,"ie":[120978,106876,116324,114152],"ts":[7721,16461,3873,10389],"b3ie":114726,"b1ie":116323.5,"b3ts":9352,"b1ts":3873.25,"x3ie":-574,"x1ie":-2171,"x3ts":1037,"x1ts":6516,"p3":36,"p1":228,"p3ng":36,"adv":"전년"},{"c":"SML","n":"에스엠상선","mo":10,"t25":107431,"t26":114156,"gate":6725,"pass":true,"ie":[84772,88009,105474,109968],"ts":[5022,4653,1957,4188],"b3ie":92752,"b1ie":105474,"b3ts":3877,"b1ts":1957,"x3ie":17216,"x1ie":4494,"x3ts":311,"x1ts":2231,"p3":269,"p1":145,"p3ng":269,"adv":"3개년"},{"c":"ONE","n":"ONE","mo":10,"t25":50165,"t26":75181,"gate":25016,"pass":true,"ie":[65726,53318,43803,58168],"ts":[1832,10120,6362,17014],"b3ie":54282,"b1ie":43803,"b3ts":6105,"b1ts":6362,"x3ie":3885,"x1ie":14365,"x3ts":10909,"x1ts":10652,"p3":440,"p1":588,"p3ng":440,"adv":"전년"},{"c":"NSL","n":"남성해운","mo":10,"t25":71539,"t26":73308,"gate":1769,"pass":true,"ie":[70453,71758,70744,72500],"ts":[2970,1592,795,808],"b3ie":70985,"b1ie":70744,"b3ts":1786,"b1ts":795,"x3ie":1515,"x1ie":1756,"x3ts":-978,"x1ts":13,"p3":23,"p1":27,"p3ng":23,"adv":"전년"},{"c":"POL","n":"팬오션","mo":10,"t25":77366,"t26":63572,"gate":-13794,"pass":false,"ie":[76453,80533,75089,60305],"ts":[6313,3174,2277,3268],"b3ie":77358,"b1ie":75089,"b3ts":3921,"b1ts":2277,"x3ie":-17054,"x1ie":-14784,"x3ts":-654,"x1ts":991,"p3":0,"p1":0,"p3ng":0,"adv":"-"},{"c":"EAS","n":"EAS","mo":10,"t25":66070,"t26":62489,"gate":-3581,"pass":false,"ie":[49832,59579,66070,62489],"ts":[0,0,0,0],"b3ie":58494,"b1ie":66070,"b3ts":0,"b1ts":0,"x3ie":3995,"x1ie":-3581,"x3ts":0,"x1ts":0,"p3":0,"p1":0,"p3ng":60,"adv":"-"},{"c":"EMC","n":"에버그린","mo":10,"t25":45339,"t26":49302,"gate":3963,"pass":true,"ie":[44042,53602,45339,48697],"ts":[206,1402,0,605],"b3ie":47661,"b1ie":45339,"b3ts":536,"b1ts":0,"x3ie":1036,"x1ie":3358,"x3ts":69,"x1ts":605,"p3":18,"p1":72,"p3ng":18,"adv":"전년"},{"c":"YML","n":"양밍","mo":10,"t25":49289,"t26":44480,"gate":-4809,"pass":false,"ie":[50470,64300,47533,38882],"ts":[2524,3416,1756,5598],"b3ie":54101,"b1ie":47533,"b3ts":2565,"b1ts":1756,"x3ie":-15219,"x1ie":-8651,"x3ts":3033,"x1ts":3842,"p3":0,"p1":0,"p3ng":106,"adv":"-"},{"c":"COS","n":"코스코쉬핑","mo":10,"t25":25601,"t26":38292,"gate":12691,"pass":true,"ie":[28779,24491,25014,37319],"ts":[2387,3351,587,973],"b3ie":26095,"b1ie":25014,"b3ts":2108,"b1ts":587,"x3ie":11224,"x1ie":12305,"x3ts":-1135,"x1ts":386,"p3":168,"p1":198,"p3ng":168,"adv":"전년"},{"c":"TSL","n":"덕상TS","mo":10,"t25":36672,"t26":30503,"gate":-6169,"pass":false,"ie":[28285,29324,36664,30414],"ts":[288,358,8,89],"b3ie":31424,"b1ie":36664,"b3ts":218,"b1ts":8,"x3ie":-1010,"x1ie":-6250,"x3ts":-129,"x1ts":81,"p3":0,"p1":0,"p3ng":0,"adv":"-"},{"c":"WHL","n":"만해항운","mo":10,"t25":33287,"t26":29047,"gate":-4240,"pass":false,"ie":[46320,47090,33287,29047],"ts":[6,36,0,0],"b3ie":42232,"b1ie":33287,"b3ts":14,"b1ts":0,"x3ie":-13185,"x1ie":-4240,"x3ts":-14,"x1ts":0,"p3":0,"p1":0,"p3ng":0,"adv":"-"},{"c":"PCL","n":"범주해운","mo":10,"t25":31272,"t26":25661,"gate":-5611,"pass":false,"ie":[34623,32865,29302,25406],"ts":[569,1950,1970,254],"b3ie":32263,"b1ie":29302,"b3ts":1496,"b1ts":1970,"x3ie":-6857,"x1ie":-3896,"x3ts":-1242,"x1ts":-1716,"p3":0,"p1":0,"p3ng":0,"adv":"-"},{"c":"IAL","n":"인터아시아","mo":10,"t25":20129,"t26":23425,"gate":3296,"pass":true,"ie":[5996,8397,17953,21486],"ts":[234,1478,2176,1939],"b3ie":10782,"b1ie":17953,"b3ts":1296,"b1ts":2176,"x3ie":10704,"x1ie":3533,"x3ts":643,"x1ts":-237,"p3":183,"p1":53,"p3ng":183,"adv":"3개년"},{"c":"DYS","n":"동영해운","mo":10,"t25":25423,"t26":20017,"gate":-5406,"pass":false,"ie":[17563,21330,22863,18976],"ts":[1070,1338,2560,1042],"b3ie":20585,"b1ie":22863,"b3ts":1656,"b1ts":2560,"x3ie":-1610,"x1ie":-3887,"x3ts":-614,"x1ts":-1518,"p3":0,"p1":0,"p3ng":0,"adv":"-"},{"c":"HLC","n":"하파그로이드","mo":10,"t25":27246,"t26":19315,"gate":-7931,"pass":false,"ie":[13520,19311,15061,16369],"ts":[219,630,12185,2946],"b3ie":15964,"b1ie":15061,"b3ts":4345,"b1ts":12185,"x3ie":405,"x1ie":1308,"x3ts":-1399,"x1ts":-9239,"p3":0,"p1":0,"p3ng":6,"adv":"-"},{"c":"DJS","n":"동진상선","mo":10,"t25":22303,"t26":19298,"gate":-3005,"pass":false,"ie":[14216,17828,22258,19298],"ts":[0,0,45,0],"b3ie":18101,"b1ie":22258,"b3ts":15,"b1ts":45,"x3ie":1198,"x1ie":-2960,"x3ts":-15,"x1ts":-45,"p3":0,"p1":0,"p3ng":18,"adv":"-"},{"c":"CKL","n":"천경해운","mo":10,"t25":24012,"t26":18378,"gate":-5634,"pass":false,"ie":[35786,31994,24012,18368],"ts":[84,58,0,10],"b3ie":30597,"b1ie":24012,"b3ts":47,"b1ts":0,"x3ie":-12229,"x1ie":-5644,"x3ts":-38,"x1ts":10,"p3":0,"p1":0,"p3ng":0,"adv":"-"},{"c":"SFK","n":"소패스트","mo":10,"t25":5712,"t26":11450,"gate":5738,"pass":true,"ie":[7090,7981,5712,11393],"ts":[0,0,0,58],"b3ie":6928,"b1ie":5712,"b3ts":0,"b1ts":0,"x3ie":4465,"x1ie":5681,"x3ts":58,"x1ts":58,"p3":69,"p1":87,"p3ng":69,"adv":"전년"},{"c":"FES","n":"페스코","mo":10,"t25":14302,"t26":9000,"gate":-5302,"pass":false,"ie":[1558,3935,14302,9000],"ts":[0,0,0,0],"b3ie":6598,"b1ie":14302,"b3ts":0,"b1ts":0,"x3ie":2402,"x1ie":-5302,"x3ts":0,"x1ts":0,"p3":0,"p1":0,"p3ng":36,"adv":"-"},{"c":"SNL","n":"시노트란스","mo":10,"t25":7735,"t26":7668,"gate":-67,"pass":false,"ie":[0,5679,7735,7668],"ts":[0,0,0,0],"b3ie":4471,"b1ie":7735,"b3ts":0,"b1ts":0,"x3ie":3197,"x1ie":-67,"x3ts":0,"x1ts":0,"p3":0,"p1":0,"p3ng":48,"adv":"-"},{"c":"SIT","n":"SITC","mo":10,"t25":13701,"t26":5518,"gate":-8183,"pass":false,"ie":[8953,13154,13701,5518],"ts":[0,0,0,0],"b3ie":11936,"b1ie":13701,"b3ts":0,"b1ts":0,"x3ie":-6418,"x1ie":-8183,"x3ts":0,"x1ts":0,"p3":0,"p1":0,"p3ng":0,"adv":"-"},{"c":"COH","n":"코스코한국","mo":10,"t25":2779,"t26":3389,"gate":610,"pass":true,"ie":[2953,3947,2639,3365],"ts":[170,177,140,24],"b3ie":3180,"b1ie":2639,"b3ts":162,"b1ts":140,"x3ie":185,"x1ie":726,"x3ts":-138,"x1ts":-116,"p3":3,"p1":11,"p3ng":3,"adv":"전년"}],"tot":{"t23":1829027,"t24":1986733,"t25":2036173,"t26":1963889,"pay3":2336,"pay1":2236,"sel":3128,"ng3":3924,"n3":11,"n1":12,"nsel":12,"nng3":20}};
+const R = DATA.rows, TOT = DATA.tot;
+const by = c => R.find(r => r.c === c);
+const nf = n => Math.round(Number(n)).toLocaleString('ko-KR');
+const sg = n => (n > 0 ? '+' : '') + nf(n);
+const eok = m => (m / 100).toFixed(2);
+
+/* ---------- tabs ---------- */
+const tabs = [...document.querySelectorAll('.tab')];
+function show(id){
+  tabs.forEach(t => {
+    const on = t.id === id;
+    t.setAttribute('aria-selected', on);
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  const h = id.slice(2);
+  if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
+}
+tabs.forEach(t => t.addEventListener('click', () => show(t.id)));
+tabs.forEach((t, i) => t.addEventListener('keydown', e => {
+  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (!d) return;
+  e.preventDefault();
+  const n = tabs[(i + d + tabs.length) % tabs.length];
+  n.focus(); show(n.id);
+}));
+function fromHash(){
+  const h = location.hash.slice(1);
+  const t = tabs.find(x => x.id === 't-' + h);
+  show(t ? t.id : 't-us');
+}
+addEventListener('hashchange', fromHash);
+
+/* ---------- tab1: compare bars ---------- */
+function bar(cls, val, max, label){
+  const pct = max > 0 ? Math.max(val / max * 100, 0) : 0;
+  const narrow = pct < 26;
+  return `<div class="track"><div class="fill ${cls}${narrow ? ' narrow' : ''}" style="width:${pct}%">
+    <span class="num">${label}</span></div></div>`;
+}
+function cmpBlock(d){
+  const max = Math.max(d.p3, d.p1);
+  return `<div class="cmp">
+    <div class="who">${d.n}
+      <span class="tag">2026 수출입 ${nf(d.ie[3])} TEU</span>
+      <span class="tag">기준선 3개년 ${nf(d.b3ie)} · 전년 ${nf(d.b1ie)}</span>
+    </div>
+    <div class="row"><div class="lab">3개년 평균</div>${bar('a', d.p3, max, eok(d.p3) + '억원')}</div>
+    <div class="row"><div class="lab">직전년도</div>${bar('b', d.p1, max, eok(d.p1) + '억원')}</div>
+    <div class="deltaline">초과물량 ${sg(d.x3ie)} TEU vs ${sg(d.x1ie)} TEU →
+      3개년 평균이 <b>${eok(d.p3 - d.p1)}억원</b> 유리</div>
+  </div>`;
+}
+document.getElementById('cmp-us').innerHTML = cmpBlock(by('SKR')) + cmpBlock(by('HAS'));
+
+/* ---------- trends ---------- */
+function trend(el, vals, labels, estLast){
+  const max = Math.max(...vals);
+  el.innerHTML = vals.map((v, i) => `
+    <div class="yr${estLast && i === vals.length - 1 ? ' est' : ''}">
+      <div class="bwrap"><div class="bar" style="height:${Math.round(v / max * 88)}px"></div></div>
+      <div class="v">${nf(v)}</div><div class="l">${labels[i]}</div>
+    </div>`).join('');
+}
+const YL = ['2023', '2024', '2025', '2026 추정'];
+trend(document.getElementById('tr-skr'), by('SKR').ie, YL, true);
+trend(document.getElementById('tr-has'), by('HAS').ie, YL, true);
+trend(document.getElementById('tr-port'),
+      [TOT.t23, TOT.t24, TOT.t25, TOT.t26], YL, true);
+
+/* ---------- 환적 table ---------- */
+(function(){
+  const tb = document.querySelector('#ts-tbl tbody');
+  tb.innerHTML = ['SKR', 'HAS'].map(c => {
+    const d = by(c);
+    const b3_27 = Math.round((d.ts[1] + d.ts[2] + d.ts[3]) / 3);
+    return `<tr class="me"><td style="text-align:left"><b>${d.n}</b></td>
+      <td>${nf(d.ts[3])}</td><td>${nf(d.b3ts)}</td><td>${nf(d.b1ts)}</td>
+      <td>3개년 ${nf(b3_27)} vs 직전년도 ${nf(d.ts[3])} → <span class="pill w1">직전년도 유리</span></td></tr>`;
+  }).join('');
+})();
+
+/* ---------- tab2: diverging ---------- */
+(function(){
+  const list = R.filter(d => d.p3 > 0 || d.p1 > 0)
+                .sort((a, b) => Math.max(b.p3, b.p1) - Math.max(a.p3, a.p1));
+  const max = Math.max(...list.map(d => Math.max(d.p3, d.p1)));
+  document.getElementById('div-list').innerHTML = list.map(d => {
+    const w3 = d.p3 / max * 100, w1 = d.p1 / max * 100;
+    const win = d.p3 > d.p1 ? ['w3', '3개년'] : d.p1 > d.p3 ? ['w1', '전년'] : ['w0', '동일'];
+    const z = v => v > 0 ? '' : ' zero';
+    return `<div class="div-row">
+      <div class="nm" title="${d.n}">${d.n}</div>
+      <div class="dval l${z(d.p3)}">${eok(d.p3)}</div>
+      <div class="dbar L"><span style="width:${w3}%"></span></div>
+      <div class="dbar R"><span style="width:${w1}%"></span></div>
+      <div class="dval r${z(d.p1)}">${eok(d.p1)}</div>
+      <div class="win ${win[0]}">${win[1]}</div>
+    </div>`;
+  }).join('');
+})();
+
+/* ---------- scenarios ---------- */
+(function(){
+  const sc = [
+    ['3개년 평균 (현행)', TOT.pay3, TOT.n3, 'a'],
+    ['직전년도 (구제도)', TOT.pay1, TOT.n1, 'b'],
+    ['선택제 — 유리한 쪽', TOT.sel, TOT.nsel, 'a'],
+    ['3개년 + 단서조항 폐지', TOT.ng3, TOT.nng3, 'a'],
+  ];
+  const max = Math.max(...sc.map(s => s[1]));
+  document.getElementById('scen').innerHTML = sc.map(([n, v, c, cls]) =>
+    `<div class="row" style="grid-template-columns:170px 1fr">
+      <div class="lab">${n}</div>
+      ${bar(cls, v, max, eok(v) + '억원 · ' + c + '개사')}
+    </div>`).join('');
+})();
+
+/* ---------- gate table ---------- */
+(function(){
+  const g = R.filter(d => !d.pass && d.p3ng > 0).sort((a, b) => b.p3ng - a.p3ng);
+  const ex = d => [
+    d.x3ie > 0 ? '수출입 ' + sg(d.x3ie) : null,
+    d.x3ts > 0 ? '환적 ' + sg(d.x3ts) : null,
+  ].filter(Boolean).join(' · ') || '—';
+  document.querySelector('#gate-tbl tbody').innerHTML =
+    g.map(d => `<tr><td style="text-align:left"><b>${d.n}</b></td>
+      <td class="neg">${sg(d.gate)}</td><td class="pos">${ex(d)}</td>
+      <td class="hl">${eok(d.p3ng)}억원</td></tr>`).join('') +
+    `<tr style="background:var(--surface-2)"><td style="text-align:left"><b>합계</b></td>
+      <td></td><td></td><td class="hl">${eok(g.reduce((s, d) => s + d.p3ng, 0))}억원</td></tr>`;
+})();
+
+/* ---------- full table ---------- */
+(function(){
+  document.querySelector('#full-tbl tbody').innerHTML = R.map(d => {
+    const win = d.adv === '3개년' ? 'w3' : d.adv === '전년' ? 'w1' : 'w0';
+    const me = (d.c === 'SKR' || d.c === 'HAS') ? ' class="me"' : '';
+    return `<tr${me}>
+      <td style="text-align:left">${d.c}</td>
+      <td style="text-align:left">${d.n}</td>
+      <td>${nf(d.t25)}</td><td>${nf(d.t26)}</td>
+      <td class="${d.gate > 0 ? 'pos' : 'neg'}">${sg(d.gate)}</td>
+      <td>${nf(d.ie[3])}</td><td>${nf(d.b3ie)}</td><td>${nf(d.b1ie)}</td>
+      <td class="${d.p3 > 0 ? 'hl' : ''}">${eok(d.p3)}</td>
+      <td class="${d.p1 > 0 ? 'hl' : ''}">${eok(d.p1)}</td>
+      <td><span class="pill ${win}">${d.adv}</span></td>
+    </tr>`;
+  }).join('');
+})();
+
+fromHash();
+</script>
+</body>
+</html>
